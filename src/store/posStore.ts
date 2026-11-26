@@ -228,10 +228,15 @@ const newSeatId = () => `seat-${++seatCounter}-${Date.now()}`
 const newItemId = () => `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 
 // YYYY-MM-DD（ローカル日付）
-// 営業日の開始時刻（17:00）。この時刻を境に「日付」が変わる。
-// 深夜帯（翌0:00〜16:59）の売上・打刻は、前日の営業日として集計される。
-export const BUSINESS_DAY_START_HOUR = 17
-// タイムスタンプ → 営業日（YYYY-MM-DD）。17時より前は前営業日扱い（17h引いてから暦日を取る）
+// 営業日の開始時刻。この時刻を境に「日付」が変わる。既定17時。店ごとに .env の
+// VITE_BUSINESS_DAY_START_HOUR（0〜23）で変更可（例: concafe=10）。不正値は17にフォールバック。
+// 例）17時始まりなら 翌0:00〜16:59 の売上・打刻は前日の営業日として集計される。
+const parseStartHour = (v: unknown): number => {
+  const n = Math.floor(Number(v))
+  return Number.isInteger(n) && n >= 0 && n <= 23 ? n : 17
+}
+export const BUSINESS_DAY_START_HOUR = parseStartHour(import.meta.env.VITE_BUSINESS_DAY_START_HOUR)
+// タイムスタンプ → 営業日（YYYY-MM-DD）。開始時刻より前は前営業日扱い（開始時刻ぶん引いてから暦日を取る）
 export const dateStrOf = (ts: number) => {
   const d = new Date(ts - BUSINESS_DAY_START_HOUR * 60 * 60 * 1000)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
