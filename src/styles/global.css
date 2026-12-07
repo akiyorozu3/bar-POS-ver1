@@ -585,6 +585,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-se
 .sh-role.cl { background: #fde2e2; color: #a32d2d; }
 .sh-footrow th, .sh-footrow td { background: #faf9f6; font-size: 11px; }
 .sh-footcell.missing { background: #fdf2d0; color: #8a6d1a; font-weight: 600; }
+.sh-footcell.sh-headcount { font-weight: 700; font-size: 13px; }
 .shift-hint { font-size: 11px; color: #888780; }
 
 .shift-time-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }

@@ -202,6 +202,16 @@ export default function ShiftScreen() {
                   </tr>
                 )
               })}
+              {/* 日ごとの出勤人数（表に出ているキャストのみ数える） */}
+              <tr className="sh-footrow">
+                <th className="sh-name">出勤人数</th>
+                {dates.map((d) => {
+                  const ds = ymd(d)
+                  const n = casts.reduce((k, c) => k + (shiftMap.has(`${c.id}_${ds}`) ? 1 : 0), 0)
+                  return <td key={ds} className="sh-footcell sh-headcount">{n}人</td>
+                })}
+                <td className="sh-count" />
+              </tr>
               {/* OP/CL 担当の一覧行 */}
               <tr className="sh-footrow">
                 <th className="sh-name">OP担当</th>

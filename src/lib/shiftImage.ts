@@ -47,6 +47,15 @@ function buildNode(p: Params): HTMLElement {
     return `<tr><th style="${nameCell}">${esc(castLabel(c))}</th>${cells}<td style="${td}font-weight:700;">${count}</td></tr>`
   }).join('')
 
+  // 日ごとの出勤人数行
+  const headcountRow = `<tr><th style="${nameCell}">出勤人数</th>${
+    dates.map((d) => {
+      const ds = ymd(d)
+      const n = casts.filter((c) => shifts.some((x) => x.castId === c.id && x.date === ds)).length
+      return `<td style="${td}background:#faf9f6;font-weight:700;">${n}人</td>`
+    }).join('')
+  }<td style="${td}background:#faf9f6;"></td></tr>`
+
   // OP / CL 担当行
   const footRow = (role: 'open' | 'close', label: string) => {
     const cells = dates.map((d) => {
@@ -65,7 +74,7 @@ function buildNode(p: Params): HTMLElement {
   wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;padding:18px 20px;display:inline-block;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#1a1a18;'
   wrap.innerHTML =
     `<div style="font-size:18px;font-weight:700;margin-bottom:10px;">シフト表　${esc(weekRangeLabel(p.monday))}</div>` +
-    `<table style="border-collapse:collapse;">${head}${body}${footRow('open', 'OP担当')}${footRow('close', 'CL担当')}</table>`
+    `<table style="border-collapse:collapse;">${head}${body}${headcountRow}${footRow('open', 'OP担当')}${footRow('close', 'CL担当')}</table>`
   return wrap
 }
 
