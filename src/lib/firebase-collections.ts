@@ -1,0 +1,26 @@
+// Firestore コレクション名の定数
+export const COLLECTIONS = {
+  TRANSACTIONS: 'transactions',
+  MENUS: 'menus',
+  CASTS: 'casts',
+  SETTINGS: 'settings',
+  TABLES: 'tables',
+  CLOSURES: 'closures',
+  PUNCHES: 'punches',
+  PAYOUTS: 'payouts',
+  EXPENSES: 'expenses',
+  RECURRING_EXPENSES: 'recurringExpenses',
+  SHIFTS: 'shifts',
+  SHIFT_WEEKS: 'shiftWeeks',
+  SHIFT_SETTINGS: 'shiftSettings',
+  CASH_ENTRIES: 'cashEntries',
+  CASH_SETTINGS: 'cashSettings',
+  DAILY_REPORTS: 'dailyReports',
+  // LINE会員ポイント
+  LOYALTY: 'loyalty',
+  QR_TYPES: 'qrTypes',
+  REWARDS: 'rewards',
+  POINT_GRANTS: 'pointGrants',
+  CUSTOMERS: 'customers',
+  REDEMPTIONS: 'redemptions',
+} as const

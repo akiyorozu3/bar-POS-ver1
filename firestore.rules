@@ -2,9 +2,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ログイン済みか
+    // スタッフ（POSアカウント）としてログイン済みか。
+    // POSのアカウントはメール/パスワード認証。LINE会員（お客様）はカスタムトークン認証なので、
+    // ここで弾くことで、お客様が売上・取引などPOSのデータを読めないようにしている。
+    // ※ 関数名は既存ルールとの互換のため isAuthed のまま。
     function isAuthed() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    // LINE会員（お客様）としてログイン済みか（Cloud Functions の lineLogin が発行したトークン）
+    function isCustomer() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'custom'
+        && request.auth.uid.matches('line:.*');
     }
 
     // オーナーか（ログインIDが owner のアカウント）
@@ -124,6 +135,63 @@ service cloud.firestore {
       allow read: if isAuthed();
       allow create: if isAuthed() && !isZeimu();
       allow update, delete: if canSales();
+    }
+
+    // ── LINE会員ポイント ─────────────────────────────
+    // 付与・交換・ランク計算はすべて Cloud Functions（Admin SDK）で行う。
+    // クライアントからの書き込みは「設定（オーナー）」と「ワンタイムQRの発行（スタッフ）」だけ。
+
+    // ランク設定など（loyalty/config）：スタッフ・お客様が閲覧 / 変更はオーナーのみ
+    match /loyalty/{id} {
+      allow read: if isAuthed() || isCustomer();
+      allow write: if isOwner();
+    }
+
+    // QRの種類（いいドリンク=30pt 等）：スタッフが閲覧 / 変更はオーナーのみ
+    match /qrTypes/{id} {
+      allow read: if isAuthed();
+      allow write: if isOwner();
+    }
+
+    // 特典：スタッフ・お客様が閲覧 / 変更はオーナーのみ
+    match /rewards/{id} {
+      allow read: if isAuthed() || isCustomer();
+      allow write: if isOwner();
+    }
+
+    // ワンタイムQR（付与券）：スタッフが発行。ポイント数はQR種類の設定と一致必須、有効期限は最長15分。
+    // お客様は直接読めない（読み取りは Functions の claimGrant 経由）。
+    match /pointGrants/{id} {
+      allow read: if isAuthed();
+      allow create: if isAuthed() && !isZeimu()
+        && request.resource.data.status == 'open'
+        && request.resource.data.keys().hasOnly(['qrTypeId', 'qrName', 'basePoints', 'cast', 'status', 'createdAt', 'expiresAt'])
+        && exists(/databases/$(database)/documents/qrTypes/$(request.resource.data.qrTypeId))
+        && get(/databases/$(database)/documents/qrTypes/$(request.resource.data.qrTypeId)).data.points == request.resource.data.basePoints
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt <= request.time + duration.value(15, 'm');
+      // 未使用のQRの取り消しのみ可
+      allow update: if isAuthed() && !isZeimu()
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'cancelled';
+      allow delete: if false;
+    }
+
+    // 会員：本人とスタッフが閲覧 / 書き込みは Functions のみ
+    match /customers/{uid} {
+      allow read: if isAuthed() || (isCustomer() && request.auth.uid == uid);
+      allow write: if false;
+      match /ledger/{entryId} {
+        allow read: if isAuthed() || (isCustomer() && request.auth.uid == uid);
+        allow write: if false;
+      }
+    }
+
+    // 特典交換の申請：本人とスタッフが閲覧 / 書き込みは Functions のみ
+    match /redemptions/{id} {
+      allow read: if isAuthed() || (isCustomer() && resource.data.customerId == request.auth.uid);
+      allow write: if false;
     }
   }
 }

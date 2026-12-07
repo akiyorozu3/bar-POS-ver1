@@ -8,7 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "emu": "firebase emulators:start --only auth,firestore --project demo-bar-pos",
+    "emu": "npm --prefix functions run build && firebase emulators:start --only auth,firestore,functions --project demo-bar-pos",
     "dev:emu": "vite --mode emulator",
     "dev:staging": "vite --mode staging",
     "seed:emu": "node scripts/seed-emulator.mjs",
@@ -18,16 +18,22 @@
     "dev:concafe": "vite --mode concafe",
     "deploy:prod": "npm run build && firebase deploy --only hosting -P default",
     "deploy:test": "npm run build:staging && firebase deploy --only hosting -P staging",
-    "deploy:concafe": "npm run build:concafe && firebase deploy --only hosting -P concafe"
+    "deploy:concafe": "npm run build:concafe && firebase deploy --only hosting -P concafe",
+    "dev:customer": "vite --mode emulator --open /m/",
+    "deploy:concafe:functions": "firebase deploy --only functions,firestore:rules -P concafe",
+    "test:loyalty": "node scripts/test-loyalty-emu.mjs"
   },
   "dependencies": {
+    "@line/liff": "^2.32.0",
     "firebase": "^10.12.0",
     "html2canvas": "^1.4.1",
+    "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zustand": "^4.5.2"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@typescript-eslint/eslint-plugin": "^7.13.1",

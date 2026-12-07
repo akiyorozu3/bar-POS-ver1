@@ -11,9 +11,13 @@ import ShiftScreen from '@/components/ShiftScreen'
 import VaultScreen from '@/components/VaultScreen'
 import DailyReportScreen from '@/components/DailyReportScreen'
 import LoginScreen from '@/components/LoginScreen'
+import LoyaltyScreen from '@/components/LoyaltyScreen'
 import { startVersionCheck } from '@/lib/versionCheck'
 
-type Screen = 'order' | 'checkout' | 'sales' | 'vault' | 'shift' | 'daily' | 'menu' | 'cast' | 'punchmgr'
+type Screen = 'order' | 'checkout' | 'sales' | 'vault' | 'shift' | 'daily' | 'menu' | 'cast' | 'punchmgr' | 'loyalty'
+
+// LINE会員ポイント（VITE_LOYALTY_ENABLED=true の店だけタブを出す）
+const LOYALTY_ENABLED = import.meta.env.VITE_LOYALTY_ENABLED === 'true'
 
 // 打刻をスタッフにも開放（打刻管理タブはオーナーのみのまま）
 const PUNCH_STAFF_ENABLED = true
@@ -128,6 +132,7 @@ export default function App() {
     if ((screen === 'menu' || screen === 'cast' || screen === 'punchmgr') && !isOwner) setScreen(home)
     // 税務は注文入力・会計を開けない
     if ((screen === 'order' || screen === 'checkout') && isZeimu) setScreen('sales')
+    if (screen === 'loyalty' && (isZeimu || !LOYALTY_ENABLED)) setScreen(home)
   }, [isOwner, isZeimu, canSales, canManage, screen])
 
   // スタッフは日付変更不可＝常に今日に固定。17時の日付切替をまたいでも最新化されるよう定期的に同期
@@ -230,6 +235,14 @@ export default function App() {
             <i className="ti ti-receipt" aria-hidden /> 会計
           </button>
         )}
+        {LOYALTY_ENABLED && !isZeimu && (
+          <button
+            className={`nav-btn ${screen === 'loyalty' ? 'active' : ''}`}
+            onClick={() => setScreen('loyalty')}
+          >
+            <i className="ti ti-qrcode" aria-hidden /> ポイント
+          </button>
+        )}
         <button
           className={`nav-btn ${screen === 'daily' ? 'active' : ''}`}
           onClick={() => setScreen('daily')}
@@ -295,6 +308,7 @@ export default function App() {
         {screen === 'sales' && canSales && <SalesScreen />}
         {screen === 'vault' && canSales && <VaultScreen />}
         {screen === 'daily' && <DailyReportScreen />}
+        {screen === 'loyalty' && LOYALTY_ENABLED && !isZeimu && <LoyaltyScreen />}
         {screen === 'shift' && canSales && <ShiftScreen />}
         {screen === 'menu' && isOwner && <MenuManageScreen />}
         {screen === 'cast' && isOwner && <CastManageScreen />}

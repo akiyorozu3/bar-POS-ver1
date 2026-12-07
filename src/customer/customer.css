@@ -1,0 +1,38 @@
+/* お客様マイページ（スマホ前提）。店色は VITE_STORE_COLOR を後で反映できるよう変数にしている */
+:root { --cp-accent: #d86b9c; --cp-bg: #faf7f8; --cp-text: #1f1b1d; --cp-muted: #8a8287; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+.cp { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+.cp-center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+.cp-error { color: #b54a3a; }
+.cp-store { text-align: center; font-size: 13px; color: var(--cp-muted); margin-bottom: 8px; }
+.cp-card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
+.cp-title { font-weight: 600; margin-bottom: 6px; }
+.cp-sub { font-size: 12px; color: var(--cp-muted); margin-top: 4px; }
+.cp-member { text-align: center; background: linear-gradient(135deg, var(--cp-accent), #9b6fd8); color: #fff; padding: 20px 14px; }
+.cp-member .cp-sub { color: rgba(255, 255, 255, 0.85); }
+.cp-hello { font-size: 13px; opacity: 0.9; }
+.cp-rank { display: inline-block; margin: 8px 0 4px; padding: 3px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.25); font-weight: 600; letter-spacing: 1px; }
+.cp-balance { font-size: 14px; }
+.cp-balance span { font-size: 40px; font-weight: 700; }
+.cp-progress { height: 6px; background: rgba(255, 255, 255, 0.3); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.cp-progress div { height: 100%; background: #fff; border-radius: 3px; }
+.cp-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--cp-accent); color: #fff; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cp-btn:disabled { background: #d7cfd3; }
+.cp-small { width: auto; padding: 8px 16px; font-size: 13px; margin-top: 0; }
+.cp-scan { margin-bottom: 10px; padding: 16px; font-size: 16px; }
+.cp-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; margin-top: 6px; }
+.cp-toast { border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center; font-weight: 600; }
+.cp-toast.ok { background: #e5f4e4; color: #2f6f32; }
+.cp-toast.err { background: #fbebeb; color: #a3392b; }
+.cp-section { font-size: 13px; font-weight: 600; color: var(--cp-muted); margin: 18px 2px 8px; }
+.cp-reward { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cp-reward-name { font-weight: 600; }
+.cp-ledger { display: flex; gap: 10px; font-size: 13px; padding: 8px 2px; border-bottom: 1px solid #eee; }
+.cp-ledger-name { flex: 1; }
+.cp-ledger .plus { color: #2f6f32; }
+.cp-ledger .minus { color: #a3392b; }
+.cp-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.cp-ticket { width: 100%; max-width: 360px; text-align: center; }
+.cp-code { font-size: 44px; font-weight: 700; letter-spacing: 8px; margin: 14px 0; color: var(--cp-accent); }
+.cp-done { font-size: 18px; font-weight: 600; color: #2f6f32; margin: 20px 0; }

@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore'
 import { getAuth, connectAuthEmulator } from 'firebase/auth'
+import { getFunctions, connectFunctionsEmulator } from 'firebase/functions'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,6 +15,8 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig)
 export const db = getFirestore(app)
 export const auth = getAuth(app)
+// Cloud Functions（LINE会員ポイント）。リージョンは functions/src/index.ts と合わせる
+export const functions = getFunctions(app, 'asia-northeast1')
 
 // 開発用: VITE_USE_EMULATOR=true のときだけローカルのエミュレータに接続する。
 // これにより本番Firestore/Authに一切触れずに開発・検証できる。
@@ -22,26 +25,10 @@ export const USE_EMULATOR = import.meta.env.VITE_USE_EMULATOR === 'true'
 if (USE_EMULATOR) {
   connectFirestoreEmulator(db, '127.0.0.1', 8085)
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  connectFunctionsEmulator(functions, '127.0.0.1', 5001)
   // eslint-disable-next-line no-console
   console.info('[bar-pos] Firebase エミュレータに接続中（本番には接続していません）')
 }
 
-// Firestore コレクション名の定数
-export const COLLECTIONS = {
-  TRANSACTIONS: 'transactions',
-  MENUS: 'menus',
-  CASTS: 'casts',
-  SETTINGS: 'settings',
-  TABLES: 'tables',
-  CLOSURES: 'closures',
-  PUNCHES: 'punches',
-  PAYOUTS: 'payouts',
-  EXPENSES: 'expenses',
-  RECURRING_EXPENSES: 'recurringExpenses',
-  SHIFTS: 'shifts',
-  SHIFT_WEEKS: 'shiftWeeks',
-  SHIFT_SETTINGS: 'shiftSettings',
-  CASH_ENTRIES: 'cashEntries',
-  CASH_SETTINGS: 'cashSettings',
-  DAILY_REPORTS: 'dailyReports',
-} as const
+// Firestore コレクション名の定数（お客様マイページと共有するため別ファイル）
+export { COLLECTIONS } from './firebase-collections'
